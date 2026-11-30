@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-01
+
+### Added
+- **把「判据根错」事故写进技能本体**：`SKILL.md` §6 增加「先确认平台事实，再写判据」硬规则；`references/06` 新增「零、判据根错」一节，记录本技能自己打错包的完整三层根因（判据来源 / 门实现 / 第二把尺）与四条结论性规则。
+- `pack.mjs` 导出 `assertFlatLayout(names)` 并可被测试调用；新增 `test/layout.test.mjs`（5 条）：
+  - flat 合法条目通过；`skill-forge/SKILL.md` 必须抛错；出现未允许顶层目录必须抛错；
+  - `platform: workbuddy` 下多余 frontmatter 键判 **FAIL**；`generic` 下不拦（白名单差异被测试固定）。
+- 测试 21 → **26**。
+
+### Changed
+- 商店包内的 `references/06` 同步带上该事故记录，买家拿到包也看得到「门全绿但平台拒」是怎么发生的。
+
 ## [1.3.0] - 2026-11-30
 
 ### Changed

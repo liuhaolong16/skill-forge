@@ -5,7 +5,7 @@ display_name_en: "Skill Forge · Distill, Build & Commercialize Agent Skills"
 description: 当用户要把一份资料、一套做法或一个能力做成技能，要判断某个技能该不该做、为什么越写越蠢、要把它删繁就简，或要把技能做到产品级/工业级、能上架能售卖能开源分发、要给技能排版本与迭代时使用。不适用于纯问答、单纯写文档、没有真实经验可蒸馏却硬要造技能的场景。
 description_zh: "把资料或能力蒸馏成技能：先做价值筛选与两窗口蒸馏，再按三步脱水写成瘦技能，最后按商品规范包装、过十一门、打包发版。零依赖，附可失败判据与迭代接口。"
 description_en: "Turn a document, a workflow, or a capability into a product-grade agent skill: value screening, two-window distillation, three-step dehydration, commercial packaging, release gates and a version line. Zero dependencies."
-version: 1.3.0
+version: 1.3.1
 author: "liuhaolong16"
 examples_zh:
   - "把这份 3 万字的运营手册做成一个技能，别写成大而全"
@@ -84,12 +84,14 @@ allowed-tools: Bash,Read,Write,Glob,Grep
 
 ## 6. 上架与发版（十一门）
 
+**先确认平台事实，再写判据。** 包形态、必填字段、目录树以**现行平台文档**为准；别线经验（哪怕它曾过审）只当假设，不当事实——拿旧经验当平台规则，就是「判据根错」，门会全绿而平台会拒。判据还要能证明**目标形态**：如果一条门根本没能力检查 flat，它显示的绿是「没验」，不是「通过」。
+
 按包判，不按源仓判（源仓有、包里没有 = 悬空引用）：
 
 | 门 | 判什么 |
 |---|---|
-| P | 目录深度 ≤2 / 单顶层 / 无内部材料（docs·test·tools） |
-| M | 8 必填 / 三段式 / kebab 同名 / examples≤3 等量 / 触发词 / 非宽泛词 |
+| P | **zip 第一层直接是 `SKILL.md`**（不得多套目录）/ 深度 ≤2 / 只含 SKILL.md+references+scripts+templates |
+| M | 8 必填 / 三段式 / kebab 同名 / examples≤3 等量 / 触发词 / 非白名单键按平台 FAIL |
 | X | 无 AKID·sk-·私钥·明文密码·内网 IP·`.env` |
 | F | 无加群/二维码/公众号/外跳/分享解锁（否定语境豁免） |
 | G | 合规声明按资产类型分档（组件型技能不背独立服务型义务） |

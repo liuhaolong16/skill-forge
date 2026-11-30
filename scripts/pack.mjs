@@ -163,16 +163,23 @@ export function pack({ write = false, outDir = path.join(ROOT, 'dist', 'skill-fo
     if (names.length !== entries.length) throw new Error(`zip 回读条目数不符：${names.length} != ${entries.length}`)
     const bad = names.filter((n) => n.includes('//') || n.split('/').length - 1 > 2)
     if (bad.length) throw new Error(`zip 条目路径异常：${bad.slice(0, 3).join(', ')}`)
-    if (layout === 'flat') {
-      /* 平台硬规则：第一层直接是 SKILL.md，且所有条目都在根下（无顶层目录） */
-      if (names[0] !== 'SKILL.md') throw new Error(`flat 布局首个条目必须是 SKILL.md，实际 ${names[0]}`)
-      const dirs = names.filter((n) => n.includes('/')).map((n) => n.split('/')[0])
-      const allowedDirs = new Set(['references', 'templates', 'scripts'])
-      const illegal = [...new Set(dirs)].filter((d) => !allowedDirs.has(d))
-      if (illegal.length) throw new Error(`flat 布局出现顶层目录：${illegal.join(', ')}`)
-    }
+    if (layout === 'flat') assertFlatLayout(names)
   }
   return { ok: true, dryRun: false, layout, files: files.length, bytes: total, outDir, zipPath, flattened: map.size }
+}
+
+/**
+ * flat 布局硬校验（导出以便测试：这条判据必须能红）
+ * 规则：《WorkBuddy 技能规范》§2.4「zip 第一层必须直接是 SKILL.md，不得多套一层目录」。
+ */
+export function assertFlatLayout(names) {
+  if (!names.length) throw new Error('zip 为空')
+  if (names[0] !== 'SKILL.md') throw new Error(`flat 布局首个条目必须是 SKILL.md，实际 ${names[0]}`)
+  const allowedDirs = new Set(['references', 'templates', 'scripts'])
+  const illegal = [...new Set(names.filter((n) => n.includes('/')).map((n) => n.split('/')[0]))]
+    .filter((d) => !allowedDirs.has(d))
+  if (illegal.length) throw new Error(`flat 布局出现顶层目录：${illegal.join(', ')}`)
+  return true
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
