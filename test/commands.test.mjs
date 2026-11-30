@@ -90,3 +90,46 @@ test('doctor 在仓库内 exit 0（warn 不阻塞）', () => {
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /doctor PASS/)
 })
+
+test('负控：validate 对不合法 evals 必须判红', () => {
+  const dir = fresh('bad-evals')
+  fs.mkdirSync(dir, { recursive: true })
+  const bad = path.join(dir, 'evals.json')
+  fs.writeFileSync(bad, JSON.stringify({ schemaVersion: 1, tasks: [{ id: 'only-one', kind: 'new', input: 'x', expect: ['y'] }] }), 'utf8')
+  const r = run(['scripts/validate.mjs', bad, '--schema', 'contracts/evals.schema.json'])
+  assert.equal(r.code, 1, r.out)
+})
+
+test('负控：init 拒绝写入非空目录，--force 才写', () => {
+  const dir = path.join(fresh('nonempty'), 'demo-skill')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'keep.txt'), 'x', 'utf8')
+  const deny = run(['scripts/init.mjs', dir, '--name', 'demo-skill'])
+  assert.equal(deny.code, 1)
+  const force = run(['scripts/init.mjs', dir, '--name', 'demo-skill', '--force'])
+  assert.equal(force.code, 0, force.out)
+  assert.ok(fs.existsSync(path.join(dir, 'keep.txt')), '不应删除已有文件')
+})
+
+test('负控：version 不一致时 --check 必须 exit 1', () => {
+  const copy = path.join(TMP, 'broken')
+  fs.rmSync(copy, { recursive: true, force: true })
+  fs.cpSync(ROOT, copy, { recursive: true, filter: (s) => !/[\\/](\.git|dist|node_modules)$/.test(s) })
+  const p = path.join(copy, 'package.json')
+  const j = JSON.parse(fs.readFileSync(p, 'utf8'))
+  j.version = '9.9.9'
+  fs.writeFileSync(p, JSON.stringify(j, null, 2), 'utf8')
+  const r = run(['scripts/version.mjs', '--check'], copy)
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /不一致/)
+})
+
+test('负控：--strict 让 warn 也失败（非白名单键）', () => {
+  const dir = path.join(TMP, 'init', 'demo-skill')
+  const withWarn = path.join(fresh('warn'), 'demo-skill')
+  fs.cpSync(dir, withWarn, { recursive: true })
+  const p = path.join(withWarn, 'SKILL.md')
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/^author:.*$/m, 'author: tester\nunknown_key: x'), 'utf8')
+  assert.equal(run(['scripts/skill-lint.mjs', withWarn]).code, 0, '默认 warn 不阻塞')
+  assert.equal(run(['scripts/skill-lint.mjs', withWarn, '--strict']).code, 1, 'strict 下 warn 应失败')
+})

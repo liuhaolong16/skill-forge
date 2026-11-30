@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-30
+
+### Added
+- 4 条**负控**（判据先证能红）：`validate` 对不合法 evals 必判红、`init` 拒绝写非空目录（`--force` 才写且不删已有文件）、`version --check` 版本不一致必 exit 1、`--strict` 让 warn 也失败。测试从 11 → **15**。
+
 ## [1.1.1] - 2026-11-30
 
 ### Fixed
