@@ -81,8 +81,11 @@ export function computeMetrics(files) {
       buf = []
       start = nextLine
     }
+    let inFence = false
     for (let i = i0; i < f.lines.length; i++) {
       const line = f.lines[i]
+      if (/^\s*```/.test(line)) { inFence = !inFence; flush(i + 1); continue }
+      if (inFence) continue
       if (line.trim() === '' || STRUCT.test(line)) { flush(i + 1); continue }
       if (!buf.length) start = i
       buf.push(line.trim())
@@ -99,15 +102,22 @@ export function computeMetrics(files) {
 
 async function loadRules(dirs) {
   const rules = []
-  for (const dir of dirs) {
-    if (!fs.existsSync(dir)) continue
-    for (const name of fs.readdirSync(dir).sort()) {
-      if (!name.endsWith('.mjs')) continue
-      const mod = await import(pathToFileURL(path.join(dir, name)).href)
-      const r = mod.rule ?? mod.default
-      if (!r || !r.id || typeof r.run !== 'function') throw new Error(`规则模块缺 {id, run}：${name}`)
-      rules.push(r)
+  /* 递归收集：源仓是 rules/builtin/x.mjs，商店包被拍平成 rules/builtin__x.mjs —— 两种都要认 */
+  const walk = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const abs = path.join(dir, e.name)
+      if (e.isDirectory()) { walk(abs); continue }
+      if (e.name.endsWith('.mjs')) found.push(abs)
     }
+  }
+  const found = []
+  for (const dir of dirs) walk(dir)
+  for (const file of found) {
+    const mod = await import(pathToFileURL(file).href)
+    const r = mod.rule ?? mod.default
+    if (!r || !r.id || typeof r.run !== 'function') throw new Error(`规则模块缺 {id, run}：${path.basename(file)}`)
+    rules.push(r)
   }
   return rules
 }
@@ -117,7 +127,8 @@ export async function lint({ skillDir = ROOT, rulesDir = null, config = null, st
   cfg.maxLines = cfg.maxLines ?? 500
   const files = collectFiles(skillDir)
   const metrics = computeMetrics(files)
-  const builtinDir = path.join(ROOT, 'rules', 'builtin')
+  /* 源仓：rules/builtin/*.mjs；商店包被拍平：rules/builtin__*.mjs —— 都从 rules/ 递归收 */
+  const builtinDir = path.join(ROOT, 'rules')
   const dirs = [builtinDir, ...(rulesDir ? [path.resolve(rulesDir)] : [])]
   const rules = (await loadRules(dirs)).filter((r) => !(cfg.rules?.disabled ?? []).includes(r.id))
   const findings = []
@@ -125,18 +136,21 @@ export async function lint({ skillDir = ROOT, rulesDir = null, config = null, st
     let raw = []
     try { raw = r.run({ skillDir, files, config: cfg, metrics }) ?? [] }
     catch (e) { raw = [{ file: 'SKILL.md', line: 1, evidence: `规则 ${r.id} 崩溃：${e.message}`, fix: '修规则或移除该规则' }] }
-    const level = cfg.ruleLevels?.[r.id] ?? r.level ?? 'fail'
-    for (const x of raw) findings.push({ id: r.id, level, ...x })
+    const ruleLevel = cfg.ruleLevels?.[r.id] ?? r.level ?? 'fail'
+    for (const x of raw) findings.push({ id: r.id, ...x, level: x.level ?? ruleLevel })
   }
   const fails = findings.filter((f) => f.level === 'fail')
   const warns = findings.filter((f) => f.level === 'warn')
   const ok = fails.length === 0 && (!strict || warns.length === 0)
+  /* 质量分（借鉴竞品「0–100 评分」的做法，公式写死、可复算）：fail 每条 -10，warn 每条 -3，下限 0 */
+  const score = Math.max(0, 100 - fails.length * 10 - warns.length * 3)
   return {
     schemaVersion: 1,
     tool: 'skill-lint',
     version: JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version,
     skillDir: path.resolve(skillDir),
     ok,
+    score,
     counts: { fail: fails.length, warn: warns.length, info: findings.length - fails.length - warns.length },
     metrics,
     findings,
@@ -154,11 +168,16 @@ if (isMain) {
   const maxLines = flag('--max-lines')
   if (maxLines) config.maxLines = Number(maxLines)
   const r = await lint({ skillDir, rulesDir: flag('--rules-dir'), config, strict: argv.includes('--strict') })
+  const jsonOut = flag('--json-out')
+  if (jsonOut) {
+    /* 直接写 UTF-8 无 BOM：PowerShell 的 `>` 重定向会写成 UTF-16LE，JSON.parse 读不了 */
+    fs.writeFileSync(path.resolve(jsonOut), JSON.stringify(r, null, 2) + '\n', 'utf8')
+  }
   if (argv.includes('--json')) {
     console.log(JSON.stringify(r, null, 2))
   } else {
     console.log(`\nskill-lint · ${r.skillDir}`)
-    console.log(`SKILL.md ${r.metrics.mainLines} 行 / ${r.metrics.mainChars} 字 · ${r.counts.fail} fail · ${r.counts.warn} warn`)
+    console.log(`SKILL.md ${r.metrics.mainLines} 行 / ${r.metrics.mainChars} 字 · 质量分 ${r.score} · ${r.counts.fail} fail · ${r.counts.warn} warn`)
     console.log('─'.repeat(64))
     for (const f of r.findings) console.log(`[${f.level.toUpperCase()}] ${f.id} ${f.file}:${f.line}  ${f.evidence}\n        修法：${f.fix}`)
     console.log('─'.repeat(64))

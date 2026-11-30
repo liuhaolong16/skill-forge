@@ -21,16 +21,20 @@ cd skill-forge && node bin/skill-forge.mjs --help
 npx skill-forge lint <你的技能目录>
 ```
 
-### 四条命令
+### 七条命令
 
 ```bash
 skill-forge lint <dir>        # 体检：行数 / 8 必填 / 触发词 / 人设与密度 / 引用闭包 / 秘密 / 占位残留
+skill-forge lint <dir> --json-out report.json   # 机器可读（UTF-8 无 BOM），可被 contracts 校验
+skill-forge init <dir>        # 从模板起一个能直接过 lint 的骨架（不生成内容）
 skill-forge pack --write      # 打包商店形态：拍平到深度 ≤2 + MANIFEST + zip
 skill-forge version --check   # package.json / SKILL.md / CHANGELOG 三处版本一致
+skill-forge validate --all    # 用 contracts/*.schema.json 校验 evals 与契约本身
+skill-forge doctor            # 环境自检：node / 文件 / 契约 / 版本 / git / gh / npm
 skill-forge selftest          # 7 条负控 + 1 正控（证明判据会红）
 ```
 
-`lint --json` 输出带 `schemaVersion`，结构见 `contracts/lint-report.schema.json`。
+`lint --json`/`--json-out` 输出带 `schemaVersion` 与 `score`（100 − 10×fail − 3×warn），结构见 `contracts/lint-report.schema.json`。
 
 ## 怎么用它蒸馏（最短路径）
 

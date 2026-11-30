@@ -20,7 +20,7 @@ import { makeZip, listZipNames } from './zip.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const MAX_BYTES = 5 * 1024 * 1024
-const ROOT_FILES = ['SKILL.md', 'README.md', 'CHANGELOG.md', 'LICENSE', 'PROVENANCE.md', 'PLATFORM-DELIVERY.md', 'package.json', 'skill-forge.config.json']
+const ROOT_FILES = ['SKILL.md', 'README.md', 'CHANGELOG.md', 'LICENSE', 'PROVENANCE.md', 'PLATFORM-DELIVERY.md', 'package.json', 'skill-forge.config.json', 'evals.json']
 const DIRS = ['references', 'templates', 'rules', 'contracts', 'scripts', 'bin']
 const SKIP = new Set(['test', 'dist', '.git', '.github', 'node_modules'])
 const FLATTEN_HEADS = new Set(['references', 'templates', 'rules', 'contracts', 'scripts', 'bin', 'docs'])
@@ -91,7 +91,7 @@ function transformDoc(text, map, packaged) {
   }).join('\n')
 }
 
-export function pack({ write = false, outDir = path.join(ROOT, 'dist', 'skill-forge-store'), zip = true } = {}) {
+export function pack({ write = false, outDir = path.join(ROOT, 'dist', 'skill-forge'), zip = true } = {}) {
   const picks = collect()
   const rels = picks.map((p) => p.rel)
   const map = buildMap(rels)
@@ -129,7 +129,8 @@ export function pack({ write = false, outDir = path.join(ROOT, 'dist', 'skill-fo
     }
     walkZip(outDir, '')
     const zipBuf = makeZip(entries)
-    zipPath = `${outDir}.zip`
+    /* 目录名与 skill name 对齐（dist/skill-forge），zip 仍叫 skill-forge-store.zip 便于识别形态 */
+    zipPath = path.join(path.dirname(outDir), `${path.basename(outDir)}-store.zip`)
     fs.writeFileSync(zipPath, zipBuf)
     const names = listZipNames(zipBuf)
     if (names.length !== entries.length) throw new Error(`zip 回读条目数不符：${names.length} != ${entries.length}`)

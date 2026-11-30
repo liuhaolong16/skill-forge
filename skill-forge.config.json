@@ -2,6 +2,7 @@
   "configVersion": 1,
   "maxLines": 500,
   "warnLines": 300,
+  "maxChars": 12000,
   "examplesMax": 3,
   "requiredPhrases": ["当用户", "不适用于"],
   "hardWordDensity": 8,

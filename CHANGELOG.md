@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+- `init`：从模板起一个**能直接过 lint** 的技能骨架（SKILL.md / references/INDEX / evals.json / .gitignore）。
+- `doctor`：环境与仓库自检（node 版本、关键文件、契约可解析、版本一致、git/gh/npm 登录态），critical 才红。
+- `validate`：零依赖 JSON Schema 子集校验器，`--all` 校验 evals 与三份契约。
+- `lint --json-out <file>`：直接写 UTF-8 无 BOM 报告（PowerShell `>` 会写成 UTF-16LE，JSON.parse 读不了）。
+- 规则 L1 增加**读取成本预算**（`maxChars`，默认 12000 字，超出 warn）。
+- 报告新增 `score`（100 − 10×fail − 3×warn，下限 0），JSON 契约同步为可选字段。
+- 规则 L2 对齐 Agent Skills 规范：`name` ≤64 字符、首尾不得为连字符；非白名单 frontmatter 键给 warn（`frontmatterAllow` 可配）。
+- 测试：`test/commands.test.mjs` 7 条（init→lint、json-out→契约、rules-dir 判红、version bump、pack 选项、zip 中文往返、doctor）。
+- CI 增加契约校验、doctor、`npm test`、init 冒烟。
+
+### Fixed
+- 商店包内规则加载失败：拍平后规则文件被改名成 `builtin__` 前缀（原先是 `rules/builtin/` 下的一层子目录），而加载器只找那个子目录 —— 结果是**包内 selftest 零规则也能「全绿」**。改为从 `rules/` 递归加载，并新增「打包产物自检」测试（在产物里跑 self-test + lint）。
+- 商店包输出目录改为 `dist/skill-forge`（与 `name` 对齐，包内 lint 才能过目录名一致性）。
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "skill-forge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Distill any material or capability into a product-grade agent skill, then package it for open-source distribution or commercial sale.",
   "type": "module",
   "bin": {
@@ -24,7 +24,7 @@
   "scripts": {
     "lint": "node bin/skill-forge.mjs lint .",
     "selftest": "node scripts/self-test.mjs",
-    "test": "node --test test/skill-lint.test.mjs",
+    "test": "node --test test/skill-lint.test.mjs test/commands.test.mjs",
     "pack": "node bin/skill-forge.mjs pack --write",
     "version:check": "node scripts/version.mjs --check"
   },

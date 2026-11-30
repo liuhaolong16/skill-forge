@@ -39,6 +39,18 @@ export const rule = {
     for (const k of REQUIRED) if (!values[k]) out.push({ file: 'SKILL.md', line: 2, evidence: `缺必填字段 ${k}`, fix: `补 ${k}: …` })
     if (values.version && !/^\d+\.\d+\.\d+$/.test(values.version)) out.push({ file: 'SKILL.md', line: 2, evidence: `version 不是三段式：${values.version}`, fix: '改成 x.y.z' })
     if (values.name && !KEBAB.test(values.name)) out.push({ file: 'SKILL.md', line: 2, evidence: `name 不是 kebab：${values.name}`, fix: '小写字母数字与连字符' })
+    /* Agent Skills 规范（L1，官方 quick_validate.py）：name 1–64 字符、不以连字符开头/结尾 */
+    if (values.name && values.name.length > 64) out.push({ file: 'SKILL.md', line: 2, evidence: `name ${values.name.length} 字符 > 64`, fix: '缩短到 64 以内' })
+    if (values.name && /^-|-$/.test(values.name)) out.push({ file: 'SKILL.md', line: 2, evidence: `name 以连字符开头或结尾：${values.name}`, fix: '去掉首尾连字符' })
+    /* 非白名单键：agent 平台会忽略或报错，给 warn（不阻塞，跨平台兼容优先） */
+    const allow = new Set(ctx.config.frontmatterAllow ?? [
+      'name', 'display_name', 'display_name_en', 'description', 'description_zh', 'description_en',
+      'version', 'author', 'license', 'allowed-tools', 'metadata', 'compatibility',
+      'examples_zh', 'examples_en', 'whenToUse', 'when_to_use', 'tags',
+    ])
+    for (const k of Object.keys(values)) {
+      if (!allow.has(k)) out.push({ level: 'warn', file: 'SKILL.md', line: 2, evidence: `非白名单 frontmatter 键：${k}`, fix: '改名到白名单键，或加进 config.frontmatterAllow' })
+    }
     const dirName = ctx.skillDir.split(/[\\/]/).filter(Boolean).pop()
     if (values.name && dirName && values.name !== dirName) out.push({ file: 'SKILL.md', line: 2, evidence: `name(${values.name}) ≠ 目录名(${dirName})`, fix: '使二者一致' })
     const maxEx = ctx.config.examplesMax ?? 3

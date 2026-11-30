@@ -22,5 +22,15 @@ jobs:
         run: node scripts/skill-lint.mjs .
       - name: 版本三处一致
         run: node scripts/version.mjs --check
+      - name: 契约校验
+        run: node scripts/validate.mjs --all
+      - name: 环境自检
+        run: node scripts/doctor.mjs
+      - name: 单元测试
+        run: npm test
+      - name: init 冒烟（生成的骨架必须能过 lint）
+        run: |
+          node scripts/init.mjs "$RUNNER_TEMP/smoke-skill" --name smoke-skill --author ci
+          node scripts/skill-lint.mjs "$RUNNER_TEMP/smoke-skill"
       - name: 打包（不落盘校验深度/体积）
         run: node scripts/pack.mjs
