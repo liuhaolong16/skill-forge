@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/liuhaolong16/skill-forge/contracts/lint-report.schema.json",
+  "title": "skill-lint report",
+  "schemaVersion": 1,
+  "type": "object",
+  "required": ["schemaVersion", "tool", "version", "ok", "counts", "findings"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "tool": { "type": "string", "const": "skill-lint" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "skillDir": { "type": "string" },
+    "ok": { "type": "boolean" },
+    "counts": {
+      "type": "object",
+      "required": ["fail", "warn", "info"],
+      "properties": { "fail": { "type": "integer" }, "warn": { "type": "integer" }, "info": { "type": "integer" } }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "mainLines": { "type": "integer" },
+        "mainChars": { "type": "integer" },
+        "longParagraphs": { "type": "array" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "file", "line", "evidence", "fix"],
+        "properties": {
+          "id": { "type": "string" },
+          "level": { "enum": ["fail", "warn", "info"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "evidence": { "type": "string" },
+          "fix": { "type": "string" }
+        }
+      }
+    }
+  }
+}

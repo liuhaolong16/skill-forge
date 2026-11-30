@@ -1,0 +1,15 @@
+{
+  "configVersion": 1,
+  "maxLines": 500,
+  "warnLines": 300,
+  "examplesMax": 3,
+  "requiredPhrases": ["当用户", "不适用于"],
+  "hardWordDensity": 8,
+  "ruleLevels": {
+    "L7-evals": "warn"
+  },
+  "rules": {
+    "disabled": []
+  },
+  "platform": "workbuddy"
+}

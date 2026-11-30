@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/liuhaolong16/skill-forge/contracts/pack-manifest.schema.json",
+  "title": "skill-forge store package manifest",
+  "schemaVersion": 1,
+  "type": "object",
+  "required": ["root", "files", "bytes", "sha256"],
+  "properties": {
+    "root": { "type": "string", "description": "zip 内唯一顶层目录名" },
+    "files": { "type": "integer", "minimum": 1 },
+    "bytes": { "type": "integer", "minimum": 0 },
+    "maxBytes": { "type": "integer" },
+    "maxDepth": { "type": "integer", "const": 2 },
+    "sha256": {
+      "type": "object",
+      "description": "包内相对路径 → 文件 sha256（与 MANIFEST.sha256 逐行一致）",
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    }
+  }
+}

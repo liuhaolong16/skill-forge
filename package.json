@@ -1,0 +1,55 @@
+{
+  "name": "skill-forge",
+  "version": "1.0.0",
+  "description": "Distill any material or capability into a product-grade agent skill, then package it for open-source distribution or commercial sale.",
+  "type": "module",
+  "bin": {
+    "skill-forge": "bin/skill-forge.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "PROVENANCE.md",
+    "PLATFORM-DELIVERY.md",
+    "skill-forge.config.json",
+    "references/",
+    "templates/",
+    "rules/",
+    "contracts/",
+    "scripts/",
+    "bin/"
+  ],
+  "scripts": {
+    "lint": "node bin/skill-forge.mjs lint .",
+    "selftest": "node scripts/self-test.mjs",
+    "test": "node --test test/skill-lint.test.mjs",
+    "pack": "node bin/skill-forge.mjs pack --write",
+    "version:check": "node scripts/version.mjs --check"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill-forge",
+    "skill-distillation",
+    "skill-audit",
+    "workbuddy",
+    "claude-skills",
+    "zero-dependency"
+  ],
+  "author": "liuhaolong16",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liuhaolong16/skill-forge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/liuhaolong16/skill-forge/issues"
+  },
+  "homepage": "https://github.com/liuhaolong16/skill-forge#readme"
+}

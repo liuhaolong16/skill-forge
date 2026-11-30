@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: 判据自检（7 负控 + 1 正控）
+        run: node scripts/self-test.mjs
+      - name: 技能自检
+        run: node scripts/skill-lint.mjs .
+      - name: 版本三处一致
+        run: node scripts/version.mjs --check
+      - name: 打包（不落盘校验深度/体积）
+        run: node scripts/pack.mjs
