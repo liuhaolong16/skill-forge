@@ -5,7 +5,7 @@ display_name_en: "Skill Forge · Distill, Build & Commercialize Agent Skills"
 description: 当用户要把一份资料、一套做法或一个能力做成技能，要判断某个技能该不该做、为什么越写越蠢、要把它删繁就简，或要把技能做到产品级/工业级、能上架能售卖能开源分发、要给技能排版本与迭代时使用。不适用于纯问答、单纯写文档、没有真实经验可蒸馏却硬要造技能的场景。
 description_zh: "把资料或能力蒸馏成技能：先做价值筛选与两窗口蒸馏，再按三步脱水写成瘦技能，最后按商品规范包装、过十一门、打包发版。零依赖，附可失败判据与迭代接口。"
 description_en: "Turn a document, a workflow, or a capability into a product-grade agent skill: value screening, two-window distillation, three-step dehydration, commercial packaging, release gates and a version line. Zero dependencies."
-version: 1.1.4
+version: 1.2.0
 author: "liuhaolong16"
 examples_zh:
   - "把这份 3 万字的运营手册做成一个技能，别写成大而全"
@@ -106,7 +106,8 @@ license: MIT
 - **加判据**：在 `rules/` 放一个模块，导出 `{ id, level, run(ctx) }`；`skill-lint --rules-dir` 自动加载，**不用改核心**。
 - **换模板**：`templates/*.tpl`（SKILL.md / listing / evals），可新增平台变体。
 - **对外契约**：`contracts/*.schema.json`（lint 报告、打包清单、评估集），下游只依赖 schema；schema 变更单独升版本。
-- **路线**：`references/07-路线图.md` 预留 R1–R8，编号只追加不重排。
+- **路线**：`references/07-路线图.md` 预留 R1–R10，编号只追加不重排。
+- **样本**：`references/samples/` 下有「资料 → 骨架 → 技能 → 取舍 → lint 证据」的完整对照样本；`npm test` 会物化每个样本并跑 lint。
 
 ## 8. 常用命令
 

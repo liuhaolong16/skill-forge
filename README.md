@@ -44,6 +44,8 @@ skill-forge selftest          # 7 条负控 + 1 正控（证明判据会红）
 4. **三步脱水**：列清单标矛盾 → 原样/加弹性/砍光 → 压到 ≤300 行。
 5. `skill-forge lint` 修到绿 → `pack --write` → 上架门（见 `references/06-上架门禁速查.md`）。
 
+**完整对照样本**：`references/samples/01-domain-go-live/`（源材料 → 594 字骨架 → 100 行技能 → 取舍清单 → 真实 lint 证据），`npm test` 会自动物化并验证它。
+
 详细方法论：`references/01-蒸馏原理.md` 到 `06-上架门禁速查.md`。
 
 ## 目录
@@ -52,6 +54,7 @@ skill-forge selftest          # 7 条负控 + 1 正控（证明判据会红）
 |---|---|
 | `SKILL.md` | Agent 入口：协议、判据、自检清单 |
 | `references/` | 深度方法论（原理 / 价值筛选 / 脱水 / 评估 / 商业化 / 门禁） |
+| `references/samples/` | 蒸馏样本库：源 → 骨架 → 技能 → 取舍 → lint 证据（被 `npm test` 验证） |
 | `rules/builtin/` | 7 条内置判据；新增规则放这里或 `--rules-dir` |
 | `scripts/` | lint / pack / version / zip / self-test（全零依赖） |
 | `contracts/` | 对外 JSON Schema（schemaVersion 与包版本解耦） |

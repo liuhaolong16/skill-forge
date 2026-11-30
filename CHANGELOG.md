@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
+### Added
+- **R1 蒸馏样本库**：`references/samples/01-domain-go-live/`——源材料（节选 + 来源与许可）→ 594 字骨架 → 100 行技能 → 取舍清单 → 真实 lint 证据（ok=true / 0 fail），并附 `references/samples/INDEX.md`（含新增样本的 4 步法）。
+- `test/samples.test.mjs`：遍历样本，断言骨架 ≤600 字、物化后 lint PASS、主文件 ≤300 行、证据 JSON 为真结果。测试 15 → **19**。
+- 路线图 R1 标记为「已建（1.2.0）」；README/SKILL.md 增加样本入口。
+
 ## [1.1.4] - 2026-11-30
 
 ### Added

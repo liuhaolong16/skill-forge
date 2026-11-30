@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "tool": "skill-lint",
+  "version": "1.1.4",
+  "skillDir": "D:\\DeepSeek\\_tmp\\sf-sample-evidence\\domain-go-live-check",
+  "ok": true,
+  "score": 97,
+  "counts": {
+    "fail": 0,
+    "warn": 1,
+    "info": 0
+  },
+  "metrics": {
+    "mainLines": 85,
+    "mainChars": 2421,
+    "longParagraphs": []
+  },
+  "findings": [
+    {
+      "id": "L7-evals",
+      "file": "evals.json",
+      "line": 1,
+      "evidence": "没有评估集（evals.json）",
+      "fix": "用 templates/evals.json.tpl 建 3 任务 × 2 变体，做 A/B 盲评",
+      "level": "warn"
+    }
+  ]
+}
