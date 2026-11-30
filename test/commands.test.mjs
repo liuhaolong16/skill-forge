@@ -1,11 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const TMP = path.join(process.env.SKILL_FORGE_TMP || 'D:/DeepSeek/_tmp', 'skill-forge-cmd-test')
+/* Windows 落 D 盘（不占 C）；Linux/CI 用系统临时目录，且必须在仓库之外，否则 cpSync(ROOT→ROOT) 会递归炸 */
+const TMP_BASE = process.env.SKILL_FORGE_TMP || (process.platform === 'win32' ? 'D:/DeepSeek/_tmp' : os.tmpdir())
+const TMP = path.join(TMP_BASE, 'skill-forge-cmd-test')
+if (path.resolve(TMP).startsWith(ROOT + path.sep)) throw new Error(`临时目录不能位于仓库内：${TMP}`)
 const run = (args, cwd = ROOT) => {
   try {
     return { code: 0, out: execFileSync(process.execPath, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) }

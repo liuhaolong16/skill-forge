@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
+### Fixed
+- 测试在 Linux/CI 上不可移植：临时目录默认写 `D:/DeepSeek/_tmp`（Linux 下变成仓库内相对路径），`version --bump` 用例的 `cpSync(ROOT → ROOT)` 递归爆炸 `ENAMETOOLONG`。改为 **Windows 落 D 盘、其他平台用 `os.tmpdir()`**，并断言临时目录不得位于仓库内；`self-test` 同步修正。
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

@@ -11,10 +11,12 @@
  * 退出：0 全过；1 有断言失败。
  */
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { lint } from './skill-lint.mjs'
 
-const TMP_ROOT = process.env.SKILL_FORGE_TMP || 'D:/DeepSeek/_tmp'
+/* Windows 落 D 盘（不占 C）；Linux/CI 用系统临时目录，避免在仓库里造 D:/... 目录 */
+const TMP_ROOT = process.env.SKILL_FORGE_TMP || (process.platform === 'win32' ? 'D:/DeepSeek/_tmp' : os.tmpdir())
 const WORK = path.join(TMP_ROOT, 'skill-forge-selftest')
 
 const FM = `---

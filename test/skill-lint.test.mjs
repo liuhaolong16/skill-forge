@@ -1,10 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { lint } from '../scripts/skill-lint.mjs'
 
-const TMP = path.join(process.env.SKILL_FORGE_TMP || 'D:/DeepSeek/_tmp', 'skill-forge-node-test')
+/* Windows 落 D 盘（不占 C）；Linux/CI 用系统临时目录 */
+const TMP_BASE = process.env.SKILL_FORGE_TMP || (process.platform === 'win32' ? 'D:/DeepSeek/_tmp' : os.tmpdir())
+const TMP = path.join(TMP_BASE, 'skill-forge-node-test')
 
 const FM = `---
 name: demo
