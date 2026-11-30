@@ -100,6 +100,16 @@ export function computeMetrics(files) {
   }
 }
 
+/** 工具版本：源仓读 package.json；商店包没有 package.json，回落到 SKILL.md 的 version */
+function toolVersion() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version } catch {}
+  try {
+    const m = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8').match(/^version:\s*(.+)$/m)
+    if (m) return m[1].trim()
+  } catch {}
+  return '0.0.0'
+}
+
 async function loadRules(dirs) {
   const rules = []
   /* 递归收集：源仓是 rules/builtin/x.mjs，商店包被拍平成 rules/builtin__x.mjs —— 两种都要认 */
@@ -113,6 +123,13 @@ async function loadRules(dirs) {
   }
   const found = []
   for (const dir of dirs) walk(dir)
+  /* 商店包里规则被拍平成 scripts/rules__builtin__x.mjs，也要认 */
+  const flatRulesDir = path.join(ROOT, 'scripts')
+  if (fs.existsSync(flatRulesDir)) {
+    for (const name of fs.readdirSync(flatRulesDir)) {
+      if (/^rules__.*\.mjs$/.test(name)) found.push(path.join(flatRulesDir, name))
+    }
+  }
   for (const file of found) {
     const mod = await import(pathToFileURL(file).href)
     const r = mod.rule ?? mod.default
@@ -127,9 +144,9 @@ export async function lint({ skillDir = ROOT, rulesDir = null, config = null, st
   cfg.maxLines = cfg.maxLines ?? 500
   const files = collectFiles(skillDir)
   const metrics = computeMetrics(files)
-  /* 源仓：rules/builtin/*.mjs；商店包被拍平：rules/builtin__*.mjs —— 都从 rules/ 递归收 */
-  const builtinDir = path.join(ROOT, 'rules')
-  const dirs = [builtinDir, ...(rulesDir ? [path.resolve(rulesDir)] : [])]
+  /* 源仓：rules/builtin/*.mjs；商店包：规则被重映射到 scripts/rules/ 并拍平 —— 都从这两个根递归收 */
+  const builtinDirs = [path.join(ROOT, 'rules'), path.join(ROOT, 'scripts', 'rules')]
+  const dirs = [...builtinDirs, ...(rulesDir ? [path.resolve(rulesDir)] : [])]
   const rules = (await loadRules(dirs)).filter((r) => !(cfg.rules?.disabled ?? []).includes(r.id))
   const findings = []
   for (const r of rules) {
@@ -147,7 +164,7 @@ export async function lint({ skillDir = ROOT, rulesDir = null, config = null, st
   return {
     schemaVersion: 1,
     tool: 'skill-lint',
-    version: JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version,
+    version: toolVersion(),
     skillDir: path.resolve(skillDir),
     ok,
     score,

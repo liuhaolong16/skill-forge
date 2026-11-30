@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
+### Changed
+- **商店包改为平台要求的 flat 布局**：zip 第一层直接是 `SKILL.md`，不再有 `skill-forge/` 顶层目录。依据《WorkBuddy 技能规范》§2.4 原文「zip 第一层必须直接是 SKILL.md，不得多套一层目录；错误示例 `commission-calc-toolkit/SKILL.md`」。
+- 商店包只收平台目录树允许的内容：`SKILL.md` + `references/` + `scripts/` + `templates/`；README / CHANGELOG / LICENSE / PROVENANCE / package.json / evals.json / config / contracts / bin / test 一律不进包。规则源码重映射到 `scripts/rules/`（拍平为 `scripts/rules__*.mjs`），保证包内 `lint` 与 `self-test` 仍能加载全部判据。
+- `skill-lint` 增加 `scripts/rules__*.mjs` 兜底加载；工具版本在无 `package.json` 时回落到 `SKILL.md` 的 `version`（商店包可独立运行）。
+- `L2` 白名单按平台收紧：`platform: workbuddy` 时只允许 8 必填 + `allowed-tools`/`examples_zh`/`examples_en`（+2 个社区字段），多余键判 **FAIL**；其他平台仍为 warn。
+- `SKILL.md` 移除 frontmatter 的 `license` 键（平台只认上述字段），许可声明移入正文。
+
+### Fixed
+- **根因**：此前默认沿用「单顶层目录」布局（绘卷线的经验），未核对 WorkBuddy 现行规范 → 打出来的包会被平台解析拒。属「判据根错」：拿别线经验当平台事实。
+- `MANIFEST.sha256` 不再被写进 zip；`SKILL.md` 显式排在 zip 第一条，不依赖字母序。
+
+### Added
+- 测试 19 → **21**：新增「商店 zip 是 flat：第一层 SKILL.md 且只含允许目录」与「single-top 布局仍可用」两条契约测试。
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

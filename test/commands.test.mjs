@@ -85,6 +85,27 @@ test('打包产物自身可自检（拍平后规则仍能加载）', () => {
   assert.equal(l.code, 0, l.out)
 })
 
+test('商店 zip 是 flat：第一层直接 SKILL.md，且只含平台允许目录', async () => {
+  const out = path.join(fresh('flat'), 'skill-forge')
+  assert.equal(run(['scripts/pack.mjs', '--write', '--out', out]).code, 0)
+  const { listZipNames } = await import('../scripts/zip.mjs')
+  const names = listZipNames(fs.readFileSync(`${out}-store.zip`))
+  assert.equal(names[0], 'SKILL.md', `首个条目应为 SKILL.md，实际 ${names[0]}`)
+  const tops = [...new Set(names.filter((n) => n.includes('/')).map((n) => n.split('/')[0]))]
+  assert.deepEqual(tops.sort(), ['references', 'scripts', 'templates'])
+  assert.ok(!names.some((n) => n.startsWith('skill-forge/')), 'flat 布局不得有顶层目录前缀')
+  assert.ok(!names.includes('package.json'), '开发材料不应进商店包')
+  assert.ok(!names.includes('MANIFEST.sha256'), '自带清单不应进 zip')
+})
+
+test('single-top 布局仍可用（给别的平台）', async () => {
+  const out = path.join(fresh('st'), 'skill-forge')
+  assert.equal(run(['scripts/pack.mjs', '--write', '--layout', 'single-top', '--out', out]).code, 0)
+  const { listZipNames } = await import('../scripts/zip.mjs')
+  const names = listZipNames(fs.readFileSync(`${out}-store.zip`))
+  assert.equal(names[0], 'skill-forge/SKILL.md')
+})
+
 test('doctor 在仓库内 exit 0（warn 不阻塞）', () => {
   const r = run(['scripts/doctor.mjs'])
   assert.equal(r.code, 0, r.out)

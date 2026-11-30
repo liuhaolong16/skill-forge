@@ -6,7 +6,7 @@
 |---|---|---|---|
 | **GitHub 仓库** | `github.com/liuhaolong16/skill-forge` | 全量源（含 test/、CI、CHANGELOG、tag） | `git tag vX.Y.Z` + CI 绿；README 的用法可照做 |
 | **npm 包** | `npm i -g skill-forge` / `npx skill-forge` | `package.json#files` 白名单：SKILL.md、references、templates、rules、contracts、scripts、bin、docs、README/CHANGELOG/LICENSE/PROVENANCE | `npm pack --dry-run` 清单与白名单一致；`npx skill-forge --help` 可跑 |
-| **商店包**（技能上架） | `dist/skill-forge-store.zip` | 拍平到深度 ≤2 的只读技能形态（不含 test/、.github/、dist/） | `pack --write` → 单顶层 / 深度 ≤2 / ≤5 MB；`MANIFEST.sha256` 与字节一致 |
+| **商店包**（技能上架） | `dist/skill-forge-store.zip` | **flat**：zip 第一层直接是 `SKILL.md`（平台硬规则），只含 `SKILL.md` + `references/` + `scripts/` + `templates/`，深度 ≤2 | `pack --write` → 首条 `SKILL.md` / 深度 ≤2 / ≤5 MB；`pack_preflight` PASS；十一门 `--require-flat` 全 PASS |
 | **对外文档** | README + `references/` + 本文件 | 给人看的安装/用法/边界；给 Agent 读的判据 | 引用闭包可达（lint L4）；不含密钥与内网地址 |
 
 ## 发布顺序（改了内容才发版）

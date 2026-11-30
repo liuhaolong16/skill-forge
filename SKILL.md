@@ -5,7 +5,7 @@ display_name_en: "Skill Forge · Distill, Build & Commercialize Agent Skills"
 description: 当用户要把一份资料、一套做法或一个能力做成技能，要判断某个技能该不该做、为什么越写越蠢、要把它删繁就简，或要把技能做到产品级/工业级、能上架能售卖能开源分发、要给技能排版本与迭代时使用。不适用于纯问答、单纯写文档、没有真实经验可蒸馏却硬要造技能的场景。
 description_zh: "把资料或能力蒸馏成技能：先做价值筛选与两窗口蒸馏，再按三步脱水写成瘦技能，最后按商品规范包装、过十一门、打包发版。零依赖，附可失败判据与迭代接口。"
 description_en: "Turn a document, a workflow, or a capability into a product-grade agent skill: value screening, two-window distillation, three-step dehydration, commercial packaging, release gates and a version line. Zero dependencies."
-version: 1.2.0
+version: 1.3.0
 author: "liuhaolong16"
 examples_zh:
   - "把这份 3 万字的运营手册做成一个技能，别写成大而全"
@@ -16,12 +16,12 @@ examples_en:
   - "My skill got dumber over time — diagnose it and cut it to under 300 lines"
   - "Take this skill to sellable: metadata, listing copy, packaging, gates"
 allowed-tools: Bash,Read,Write,Glob,Grep
-license: MIT
 ---
 
 # 技能开发 · 技能蒸馏制作及商业化包装
 
 > 一句话：**技能只值「模型不知道的那部分」**；其余每多写一个字，都是在给模型的归纳头递抄写样本。
+> 许可：MIT（详见仓库 LICENSE；平台 frontmatter 只允许 8 必填 + 3 可选键，许可声明放正文）。
 
 ## 0. 什么时候用 / 不用
 
@@ -97,13 +97,13 @@ license: MIT
 | R / K | 引用可达（宽口径）/ 入口链闭包（严口径，不按同名兜底） |
 | S / C / D | 随包样例 / 空头承诺 / 包与源一致（拍平后按同一变换回算） |
 
-**打包**：深层路径拍平（`references/a/b.md → references/a__b.md`），映射由进包集合派生，文档同表改写，包外引用标「（不在本包）」。
+**打包**：外层 zip **第一层直接是 `SKILL.md`**（平台硬规则，不得多套一层目录）；深层路径拍平（`references/a/b.md → references/a__b.md`），映射由进包集合派生，文档同表改写，包外引用标「（不在本包）」；开发材料（README/CHANGELOG/package.json/test/bin）一律不进包。
 **发版**：改包才发版（描述在包内）；发布后把 Release 资产下载回来比 sha256。
 
 ## 7. 迭代与扩展点（本技能给自己留的接口）
 
-- **改阈值**：`skill-forge.config.json`（`configVersion`、行数、字数预算、密度、frontmatter 白名单、启用/禁用规则）。
-- **加判据**：在 `rules/` 放一个模块，导出 `{ id, level, run(ctx) }`；`skill-lint --rules-dir` 自动加载，**不用改核心**。
+- **改阈值**：仓库根的配置文件（`configVersion`、行数、字数预算、密度、frontmatter 白名单、启用/禁用规则）。商店包不带配置文件，用内置默认值；要改阈值请用仓库形态或 `--rules-dir` 追加规则。
+- **加判据**：在 `rules/` 放一个模块，导出 `{ id, level, run(ctx) }`；`skill-lint --rules-dir` 自动加载，**不用改核心**。商店包里规则位于 `scripts/` 下（`rules__*.mjs`），加载器两种形态都认。
 - **换模板**：`templates/*.tpl`（SKILL.md / listing / evals），可新增平台变体。
 - **对外契约**：`contracts/*.schema.json`（lint 报告、打包清单、评估集），下游只依赖 schema；schema 变更单独升版本。
 - **路线**：`references/07-路线图.md` 预留 R1–R10，编号只追加不重排。
